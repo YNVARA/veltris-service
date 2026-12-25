@@ -6,6 +6,7 @@ import "github.com/ynvara/veltris-service/internal/database"
 type Entity struct {
 	database.BaseModel
 	Name string `gorm:"type:varchar(255);not null"`
+	Slug string `gorm:"type:varchar(255);uniqueIndex;not null"`
 	Cors string `gorm:"type:text;not null"`
 	Key  string `gorm:"type:varchar(255);uniqueIndex;not null"`
 }

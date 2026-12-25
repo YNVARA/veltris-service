@@ -1,7 +1,6 @@
 package user
 
 import (
-	"errors"
 	"net/http"
 	"strings"
 
@@ -36,37 +35,16 @@ func NewModule(db *gorm.DB, rdb *goredis.Client, jwtSvc *jwt.Service) *Module {
 // RegisterRoutes registers user endpoints on the given Echo group.
 // Every endpoint requires a valid X-Entity-Key header.
 func (m *Module) RegisterRoutes(g *echo.Group) {
-	users := g.Group("/users", m.requireEntityKey())
+	users := g.Group("/users", middleware.RequireEntityKey(m.entityRepo))
 
 	users.POST("/register", m.controller.register)
 	users.POST("/login", m.controller.login)
 	users.POST("/refresh-token", m.controller.refreshToken)
+	users.GET("/slug/:slug", m.controller.getBySlug)
 
 	protected := users.Group("", middleware.Auth(m.jwtSvc), m.rejectBlacklistedToken())
 	protected.GET("/me", m.controller.me)
 	protected.POST("/logout", m.controller.logout)
-}
-
-func (m *Module) requireEntityKey() echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c *echo.Context) error {
-			entityKey := strings.TrimSpace(c.Request().Header.Get("X-Entity-Key"))
-			if entityKey == "" {
-				return response.Error(c, http.StatusBadRequest, "missing X-Entity-Key header")
-			}
-
-			ent, err := m.entityRepo.FindByKey(c.Request().Context(), entityKey)
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return response.Error(c, http.StatusNotFound, "entity not found")
-			}
-			if err != nil {
-				return response.Error(c, http.StatusInternalServerError, "failed to verify entity key")
-			}
-
-			c.Set(contextEntityKey, ent)
-			return next(c)
-		}
-	}
 }
 
 func (m *Module) rejectBlacklistedToken() echo.MiddlewareFunc {

@@ -6,11 +6,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/ynvara/veltris-service/internal/slug"
 )
 
 // RegisterRequest represents the payload for user registration.
 type RegisterRequest struct {
 	Name     string `json:"name"`
+	Slug     string `json:"slug"`
 	Value    string `json:"value"`
 	Password string `json:"password"`
 }
@@ -22,6 +25,14 @@ func (r *RegisterRequest) Validate() error {
 
 	if r.Name == "" {
 		return errors.New("name is required")
+	}
+	if strings.TrimSpace(r.Slug) == "" {
+		r.Slug = slug.Make(r.Name)
+	} else {
+		r.Slug = slug.Make(r.Slug)
+	}
+	if r.Slug == "" {
+		return errors.New("slug is required")
 	}
 	if r.Value == "" {
 		return errors.New("value is required")
@@ -75,6 +86,7 @@ type UserResponse struct {
 	ID         uuid.UUID  `json:"id"`
 	EntityID   uuid.UUID  `json:"entity_id"`
 	Name       string     `json:"name"`
+	Slug       string     `json:"slug"`
 	Value      string     `json:"value"`
 	VerifiedAt *time.Time `json:"verified_at"`
 	CreatedAt  time.Time  `json:"created_at"`
@@ -94,6 +106,7 @@ func toUserResponse(u *User) UserResponse {
 		ID:         u.ID,
 		EntityID:   u.EntityID,
 		Name:       u.Name,
+		Slug:       u.Slug,
 		Value:      u.Value,
 		VerifiedAt: u.VerifiedAt,
 		CreatedAt:  u.CreatedAt,

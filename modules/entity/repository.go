@@ -48,6 +48,11 @@ func (r *Repository) FindByKey(ctx context.Context, key string) (*Entity, error)
 	return r.findOne(ctx, "key = ?", key)
 }
 
+// FindBySlug mencari satu entity berdasarkan slug.
+func (r *Repository) FindBySlug(ctx context.Context, slug string) (*Entity, error) {
+	return r.findOne(ctx, "slug = ?", slug)
+}
+
 // Update menyimpan perubahan data entity ke database.
 func (r *Repository) Update(ctx context.Context, ent *Entity) error {
 	result := r.db.WithContext(ctx).Save(ent)

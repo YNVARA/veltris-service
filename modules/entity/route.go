@@ -24,6 +24,7 @@ func (m *Module) RegisterRoutes(g *echo.Group) {
 	entities := g.Group("/entities")
 	entities.POST("", m.controller.create)
 	entities.GET("", m.controller.list)
+	entities.GET("/slug/:slug", m.controller.getBySlug)
 	entities.GET("/:id", m.controller.getByID)
 	entities.PATCH("/:id", m.controller.update)
 	entities.DELETE("/:id", m.controller.delete)

@@ -52,3 +52,18 @@ func (r *Repository) FindByEntityAndID(ctx context.Context, entityID, id uuid.UU
 
 	return &u, nil
 }
+
+// FindByEntityAndSlug mencari user berdasarkan entity_id dan slug.
+func (r *Repository) FindByEntityAndSlug(ctx context.Context, entityID uuid.UUID, slug string) (*User, error) {
+	var u User
+
+	result := r.db.WithContext(ctx).
+		Where("entity_id = ? AND slug = ?", entityID, slug).
+		First(&u)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return &u, nil
+}

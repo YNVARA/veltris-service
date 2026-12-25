@@ -6,11 +6,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/ynvara/veltris-service/internal/slug"
 )
 
 // CreateRequest represents the payload to create an entity.
 type CreateRequest struct {
 	Name string `json:"name"`
+	Slug string `json:"slug"`
 	Cors string `json:"cors"`
 	Key  string `json:"key"`
 }
@@ -24,6 +27,14 @@ func (r *CreateRequest) Validate() error {
 	if r.Name == "" {
 		return errors.New("name is required")
 	}
+	if strings.TrimSpace(r.Slug) == "" {
+		r.Slug = slug.Make(r.Name)
+	} else {
+		r.Slug = slug.Make(r.Slug)
+	}
+	if r.Slug == "" {
+		return errors.New("slug is required")
+	}
 	if r.Cors == "" {
 		r.Cors = "*"
 	}
@@ -36,6 +47,7 @@ func (r *CreateRequest) Validate() error {
 // UpdateRequest represents the payload to update an entity.
 type UpdateRequest struct {
 	Name *string `json:"name"`
+	Slug *string `json:"slug"`
 	Cors *string `json:"cors"`
 	Key  *string `json:"key"`
 }
@@ -48,6 +60,14 @@ func (r *UpdateRequest) Validate() error {
 			return errors.New("name cannot be empty")
 		}
 		r.Name = &name
+	}
+
+	if r.Slug != nil {
+		s := slug.Make(*r.Slug)
+		if s == "" {
+			return errors.New("slug cannot be empty")
+		}
+		r.Slug = &s
 	}
 
 	if r.Cors != nil {
@@ -73,6 +93,7 @@ func (r *UpdateRequest) Validate() error {
 type Response struct {
 	ID        uuid.UUID `json:"id"`
 	Name      string    `json:"name"`
+	Slug      string    `json:"slug"`
 	Cors      string    `json:"cors"`
 	Key       string    `json:"key"`
 	CreatedAt time.Time `json:"created_at"`
@@ -83,6 +104,7 @@ func toResponse(e *Entity) Response {
 	return Response{
 		ID:        e.ID,
 		Name:      e.Name,
+		Slug:      e.Slug,
 		Cors:      e.Cors,
 		Key:       e.Key,
 		CreatedAt: e.CreatedAt,

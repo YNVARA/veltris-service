@@ -17,7 +17,12 @@ import (
 	"github.com/ynvara/veltris-service/modules/developer"
 	"github.com/ynvara/veltris-service/modules/entity"
 	"github.com/ynvara/veltris-service/modules/health"
+	"github.com/ynvara/veltris-service/modules/permission"
+	"github.com/ynvara/veltris-service/modules/role"
+	rolepermission "github.com/ynvara/veltris-service/modules/role_permission"
 	"github.com/ynvara/veltris-service/modules/user"
+	userpermissionadditional "github.com/ynvara/veltris-service/modules/user_permission_additional"
+	userrole "github.com/ynvara/veltris-service/modules/user_role"
 )
 
 // Module represents a self-contained feature module that can register its routes on an Echo group.
@@ -71,6 +76,11 @@ func DefaultModules(cfg *config.Config, db *gorm.DB, rdb *goredis.Client, jwtSvc
 		developer.NewModule(db),
 		entity.NewModule(db),
 		user.NewModule(db, rdb, jwtSvc),
+		role.NewModule(db),
+		permission.NewModule(db),
+		rolepermission.NewModule(db),
+		userrole.NewModule(db),
+		userpermissionadditional.NewModule(db),
 	}
 }
 

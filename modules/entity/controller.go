@@ -59,6 +59,18 @@ func (ctrl *controller) getByID(c *echo.Context) error {
 	return response.OK(c, "entity retrieved", resp)
 }
 
+func (ctrl *controller) getBySlug(c *echo.Context) error {
+	resp, code, err := ctrl.service.GetBySlug(c.Request().Context(), c.Param("slug"))
+	if err != nil {
+		if code == http.StatusInternalServerError {
+			return response.Error(c, http.StatusInternalServerError, "failed to retrieve entity")
+		}
+		return response.Error(c, code, err.Error())
+	}
+
+	return response.OK(c, "entity retrieved", resp)
+}
+
 func (ctrl *controller) update(c *echo.Context) error {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {

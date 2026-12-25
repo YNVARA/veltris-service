@@ -20,6 +20,12 @@ func NewService(repo *Repository) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, req CreateRequest) (*Response, int, error) {
+	if _, err := s.repo.FindBySlug(ctx, req.Slug); err == nil {
+		return nil, http.StatusConflict, errors.New("slug already exists")
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, http.StatusInternalServerError, err
+	}
+
 	if _, err := s.repo.FindByKey(ctx, req.Key); err == nil {
 		return nil, http.StatusConflict, errors.New("key already exists")
 	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -28,6 +34,7 @@ func (s *Service) Create(ctx context.Context, req CreateRequest) (*Response, int
 
 	ent := &Entity{
 		Name: req.Name,
+		Slug: req.Slug,
 		Cors: req.Cors,
 		Key:  req.Key,
 	}
@@ -61,6 +68,19 @@ func (s *Service) GetByID(ctx context.Context, id uuid.UUID) (*Response, int, er
 	return &resp, http.StatusOK, nil
 }
 
+func (s *Service) GetBySlug(ctx context.Context, sSlug string) (*Response, int, error) {
+	ent, err := s.repo.FindBySlug(ctx, sSlug)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, http.StatusNotFound, errors.New("entity not found")
+	}
+	if err != nil {
+		return nil, http.StatusInternalServerError, err
+	}
+
+	resp := toResponse(ent)
+	return &resp, http.StatusOK, nil
+}
+
 func (s *Service) Update(ctx context.Context, id uuid.UUID, req UpdateRequest) (*Response, int, error) {
 	ent, err := s.repo.FindByID(ctx, id)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -72,6 +92,17 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, req UpdateRequest) (
 
 	if req.Name != nil {
 		ent.Name = *req.Name
+	}
+
+	if req.Slug != nil {
+		if *req.Slug != ent.Slug {
+			if _, err := s.repo.FindBySlug(ctx, *req.Slug); err == nil {
+				return nil, http.StatusConflict, errors.New("slug already exists")
+			} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return nil, http.StatusInternalServerError, err
+			}
+		}
+		ent.Slug = *req.Slug
 	}
 
 	if req.Cors != nil {

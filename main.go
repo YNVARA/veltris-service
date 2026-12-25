@@ -17,7 +17,12 @@ import (
 	"github.com/ynvara/veltris-service/internal/redis"
 	"github.com/ynvara/veltris-service/modules/developer"
 	"github.com/ynvara/veltris-service/modules/entity"
+	"github.com/ynvara/veltris-service/modules/permission"
+	"github.com/ynvara/veltris-service/modules/role"
+	rolepermission "github.com/ynvara/veltris-service/modules/role_permission"
 	"github.com/ynvara/veltris-service/modules/user"
+	userpermissionadditional "github.com/ynvara/veltris-service/modules/user_permission_additional"
+	userrole "github.com/ynvara/veltris-service/modules/user_role"
 )
 
 func main() {
@@ -43,6 +48,11 @@ func main() {
 		&developer.Developer{},
 		&entity.Entity{},
 		&user.User{},
+		&role.Role{},
+		&permission.Permission{},
+		&rolepermission.RolePermission{},
+		&userrole.UserRole{},
+		&userpermissionadditional.UserPermissionAdditional{},
 	); err != nil {
 		log.Error("Failed to run database migration", "error", err)
 		os.Exit(1)

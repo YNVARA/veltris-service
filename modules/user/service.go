@@ -42,6 +42,12 @@ func (s *Service) Register(ctx context.Context, entityID uuid.UUID, req Register
 		return nil, http.StatusInternalServerError, err
 	}
 
+	if _, err := s.repo.FindByEntityAndSlug(ctx, entityID, req.Slug); err == nil {
+		return nil, http.StatusConflict, errors.New("user slug already exists in this entity")
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, http.StatusInternalServerError, err
+	}
+
 	hash, err := password.Hash(req.Password)
 	if err != nil {
 		return nil, http.StatusInternalServerError, err
@@ -50,6 +56,7 @@ func (s *Service) Register(ctx context.Context, entityID uuid.UUID, req Register
 	u := &User{
 		EntityID:     entityID,
 		Name:         req.Name,
+		Slug:         req.Slug,
 		Value:        req.Value,
 		PasswordHash: hash,
 	}
@@ -80,6 +87,19 @@ func (s *Service) Login(ctx context.Context, entityID uuid.UUID, req LoginReques
 
 func (s *Service) Me(ctx context.Context, entityID, userID uuid.UUID) (*UserResponse, int, error) {
 	u, err := s.repo.FindByEntityAndID(ctx, entityID, userID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, http.StatusNotFound, errors.New("user not found")
+	}
+	if err != nil {
+		return nil, http.StatusInternalServerError, err
+	}
+
+	resp := toUserResponse(u)
+	return &resp, http.StatusOK, nil
+}
+
+func (s *Service) GetBySlug(ctx context.Context, entityID uuid.UUID, sSlug string) (*UserResponse, int, error) {
+	u, err := s.repo.FindByEntityAndSlug(ctx, entityID, sSlug)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, http.StatusNotFound, errors.New("user not found")
 	}

@@ -9,17 +9,14 @@ import (
 
 	"github.com/ynvara/veltris-service/internal/middleware"
 	"github.com/ynvara/veltris-service/internal/response"
-	"github.com/ynvara/veltris-service/modules/entity"
 )
-
-const contextEntityKey = "resolved_entity"
 
 type controller struct {
 	service *Service
 }
 
 func (ctrl *controller) register(c *echo.Context) error {
-	ent, ok := c.Get(contextEntityKey).(*entity.Entity)
+	ent, ok := middleware.GetEntity(c)
 	if !ok {
 		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
 	}
@@ -44,7 +41,7 @@ func (ctrl *controller) register(c *echo.Context) error {
 }
 
 func (ctrl *controller) login(c *echo.Context) error {
-	ent, ok := c.Get(contextEntityKey).(*entity.Entity)
+	ent, ok := middleware.GetEntity(c)
 	if !ok {
 		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
 	}
@@ -69,7 +66,7 @@ func (ctrl *controller) login(c *echo.Context) error {
 }
 
 func (ctrl *controller) me(c *echo.Context) error {
-	ent, ok := c.Get(contextEntityKey).(*entity.Entity)
+	ent, ok := middleware.GetEntity(c)
 	if !ok {
 		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
 	}
@@ -95,8 +92,25 @@ func (ctrl *controller) me(c *echo.Context) error {
 	return response.OK(c, "user profile retrieved", resp)
 }
 
+func (ctrl *controller) getBySlug(c *echo.Context) error {
+	ent, ok := middleware.GetEntity(c)
+	if !ok {
+		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
+	}
+
+	resp, code, err := ctrl.service.GetBySlug(c.Request().Context(), ent.ID, c.Param("slug"))
+	if err != nil {
+		if code == http.StatusInternalServerError {
+			return response.Error(c, http.StatusInternalServerError, "failed to retrieve user")
+		}
+		return response.Error(c, code, err.Error())
+	}
+
+	return response.OK(c, "user retrieved", resp)
+}
+
 func (ctrl *controller) refreshToken(c *echo.Context) error {
-	ent, ok := c.Get(contextEntityKey).(*entity.Entity)
+	ent, ok := middleware.GetEntity(c)
 	if !ok {
 		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
 	}
@@ -121,7 +135,7 @@ func (ctrl *controller) refreshToken(c *echo.Context) error {
 }
 
 func (ctrl *controller) logout(c *echo.Context) error {
-	ent, ok := c.Get(contextEntityKey).(*entity.Entity)
+	ent, ok := middleware.GetEntity(c)
 	if !ok {
 		return response.Error(c, http.StatusUnauthorized, "invalid entity context")
 	}
