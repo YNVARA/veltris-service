@@ -17,6 +17,7 @@ import (
 	"github.com/ynvara/veltris-service/modules/developer"
 	"github.com/ynvara/veltris-service/modules/entity"
 	"github.com/ynvara/veltris-service/modules/health"
+	"github.com/ynvara/veltris-service/modules/user"
 )
 
 // Module represents a self-contained feature module that can register its routes on an Echo group.
@@ -64,11 +65,12 @@ func New(cfg *config.Config, log *slog.Logger, db *gorm.DB, rdb *goredis.Client)
 }
 
 // DefaultModules returns all built-in service modules.
-func DefaultModules(cfg *config.Config, db *gorm.DB, rdb *goredis.Client, _ *jwt.Service) []Module {
+func DefaultModules(cfg *config.Config, db *gorm.DB, rdb *goredis.Client, jwtSvc *jwt.Service) []Module {
 	return []Module{
 		health.NewModule(cfg.AppName, cfg.AppEnv, db, rdb),
 		developer.NewModule(db),
 		entity.NewModule(db),
+		user.NewModule(db, rdb, jwtSvc),
 	}
 }
 
