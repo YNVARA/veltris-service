@@ -25,6 +25,6 @@ func (m *Module) RegisterRoutes(g *echo.Group) {
 	developers.POST("", m.controller.create)
 	developers.GET("", m.controller.list)
 	developers.GET("/:id", m.controller.getByID)
-	developers.PUT("/:id", m.controller.update)
+	developers.PATCH("/:id", m.controller.update)
 	developers.DELETE("/:id", m.controller.delete)
 }

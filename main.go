@@ -16,6 +16,7 @@ import (
 	"github.com/ynvara/veltris-service/internal/logger"
 	"github.com/ynvara/veltris-service/internal/redis"
 	"github.com/ynvara/veltris-service/modules/developer"
+	"github.com/ynvara/veltris-service/modules/entity"
 )
 
 func main() {
@@ -36,14 +37,14 @@ func main() {
 	}()
 
 	if len(os.Args) > 1 && os.Args[1] == "migrate" {
-		if err := database.Migrate(db, log, &developer.Developer{}); err != nil {
+		if err := database.Migrate(db, log, &developer.Developer{}, &entity.Entity{}); err != nil {
 			log.Error("Failed to run database migration", "error", err)
 			os.Exit(1)
 		}
 		return
 	}
 
-	if err := database.Migrate(db, log, &developer.Developer{}); err != nil {
+	if err := database.Migrate(db, log, &developer.Developer{}, &entity.Entity{}); err != nil {
 		log.Error("Failed to run database migration", "error", err)
 		os.Exit(1)
 	}

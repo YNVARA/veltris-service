@@ -15,6 +15,7 @@ import (
 	"github.com/ynvara/veltris-service/internal/middleware"
 	"github.com/ynvara/veltris-service/internal/response"
 	"github.com/ynvara/veltris-service/modules/developer"
+	"github.com/ynvara/veltris-service/modules/entity"
 	"github.com/ynvara/veltris-service/modules/health"
 )
 
@@ -67,6 +68,7 @@ func DefaultModules(cfg *config.Config, db *gorm.DB, rdb *goredis.Client, _ *jwt
 	return []Module{
 		health.NewModule(cfg.AppName, cfg.AppEnv, db, rdb),
 		developer.NewModule(db),
+		entity.NewModule(db),
 	}
 }
 
