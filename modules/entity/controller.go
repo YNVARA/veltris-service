@@ -13,6 +13,15 @@ type controller struct {
 	service *Service
 }
 
+// @Summary Create entity
+// @Tags Entities
+// @Accept json
+// @Produce json
+// @Param request body CreateRequest true "Entity payload"
+// @Success 201 {object} response.Body{data=Response}
+// @Failure 400 {object} response.Body
+// @Failure 500 {object} response.Body
+// @Router /entities [post]
 func (ctrl *controller) create(c *echo.Context) error {
 	var req CreateRequest
 	if err := c.Bind(&req); err != nil {
@@ -33,6 +42,12 @@ func (ctrl *controller) create(c *echo.Context) error {
 	return response.Created(c, "entity created", resp)
 }
 
+// @Summary List entities
+// @Tags Entities
+// @Produce json
+// @Success 200 {object} response.Body{data=[]Response}
+// @Failure 500 {object} response.Body
+// @Router /entities [get]
 func (ctrl *controller) list(c *echo.Context) error {
 	resp, code, err := ctrl.service.List(c.Request().Context())
 	if err != nil {
@@ -42,6 +57,14 @@ func (ctrl *controller) list(c *echo.Context) error {
 	return response.OK(c, "entities retrieved", resp)
 }
 
+// @Summary Get entity by ID
+// @Tags Entities
+// @Produce json
+// @Param id path string true "Entity ID (UUID)"
+// @Success 200 {object} response.Body{data=Response}
+// @Failure 400 {object} response.Body
+// @Failure 404 {object} response.Body
+// @Router /entities/{id} [get]
 func (ctrl *controller) getByID(c *echo.Context) error {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -59,6 +82,13 @@ func (ctrl *controller) getByID(c *echo.Context) error {
 	return response.OK(c, "entity retrieved", resp)
 }
 
+// @Summary Get entity by slug
+// @Tags Entities
+// @Produce json
+// @Param slug path string true "Entity slug"
+// @Success 200 {object} response.Body{data=Response}
+// @Failure 404 {object} response.Body
+// @Router /entities/slug/{slug} [get]
 func (ctrl *controller) getBySlug(c *echo.Context) error {
 	resp, code, err := ctrl.service.GetBySlug(c.Request().Context(), c.Param("slug"))
 	if err != nil {
@@ -71,6 +101,16 @@ func (ctrl *controller) getBySlug(c *echo.Context) error {
 	return response.OK(c, "entity retrieved", resp)
 }
 
+// @Summary Update entity
+// @Tags Entities
+// @Accept json
+// @Produce json
+// @Param id path string true "Entity ID (UUID)"
+// @Param request body UpdateRequest true "Entity update payload"
+// @Success 200 {object} response.Body{data=Response}
+// @Failure 400 {object} response.Body
+// @Failure 404 {object} response.Body
+// @Router /entities/{id} [patch]
 func (ctrl *controller) update(c *echo.Context) error {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -96,6 +136,14 @@ func (ctrl *controller) update(c *echo.Context) error {
 	return response.OK(c, "entity updated", resp)
 }
 
+// @Summary Delete entity
+// @Tags Entities
+// @Produce json
+// @Param id path string true "Entity ID (UUID)"
+// @Success 200 {object} response.Body
+// @Failure 400 {object} response.Body
+// @Failure 404 {object} response.Body
+// @Router /entities/{id} [delete]
 func (ctrl *controller) delete(c *echo.Context) error {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {

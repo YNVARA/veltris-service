@@ -59,6 +59,13 @@ type redisPoolStats struct {
 	StaleConns uint32 `json:"stale_conns"`
 }
 
+// @Summary Health check
+// @Description Check database and Redis connectivity and pool status
+// @Tags Health
+// @Produce json
+// @Success 200 {object} response.Body{data=healthResponse}
+// @Failure 503 {object} response.Body{detail=healthResponse}
+// @Router /health [get]
 func (h *handler) check(c *echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 2*time.Second)
 	defer cancel()

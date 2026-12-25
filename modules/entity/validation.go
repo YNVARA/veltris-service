@@ -13,33 +13,22 @@ import (
 // CreateRequest represents the payload to create an entity.
 type CreateRequest struct {
 	Name string `json:"name"`
-	Slug string `json:"slug"`
 	Cors string `json:"cors"`
-	Key  string `json:"key"`
 }
 
 // Validate normalizes and validates CreateRequest fields.
 func (r *CreateRequest) Validate() error {
 	r.Name = strings.TrimSpace(r.Name)
 	r.Cors = strings.TrimSpace(r.Cors)
-	r.Key = strings.TrimSpace(r.Key)
 
 	if r.Name == "" {
 		return errors.New("name is required")
 	}
-	if strings.TrimSpace(r.Slug) == "" {
-		r.Slug = slug.Make(r.Name)
-	} else {
-		r.Slug = slug.Make(r.Slug)
-	}
-	if r.Slug == "" {
-		return errors.New("slug is required")
+	if slug.Make(r.Name) == "" {
+		return errors.New("name must contain alphanumeric characters")
 	}
 	if r.Cors == "" {
 		r.Cors = "*"
-	}
-	if r.Key == "" {
-		return errors.New("key is required")
 	}
 	return nil
 }
@@ -47,7 +36,6 @@ func (r *CreateRequest) Validate() error {
 // UpdateRequest represents the payload to update an entity.
 type UpdateRequest struct {
 	Name *string `json:"name"`
-	Slug *string `json:"slug"`
 	Cors *string `json:"cors"`
 	Key  *string `json:"key"`
 }
@@ -59,15 +47,10 @@ func (r *UpdateRequest) Validate() error {
 		if name == "" {
 			return errors.New("name cannot be empty")
 		}
-		r.Name = &name
-	}
-
-	if r.Slug != nil {
-		s := slug.Make(*r.Slug)
-		if s == "" {
-			return errors.New("slug cannot be empty")
+		if slug.Make(name) == "" {
+			return errors.New("name must contain alphanumeric characters")
 		}
-		r.Slug = &s
+		r.Name = &name
 	}
 
 	if r.Cors != nil {

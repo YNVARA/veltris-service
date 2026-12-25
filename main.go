@@ -17,13 +17,27 @@ import (
 	"github.com/ynvara/veltris-service/internal/redis"
 	"github.com/ynvara/veltris-service/modules/developer"
 	"github.com/ynvara/veltris-service/modules/entity"
-	"github.com/ynvara/veltris-service/modules/permission"
-	"github.com/ynvara/veltris-service/modules/role"
-	rolepermission "github.com/ynvara/veltris-service/modules/role_permission"
-	"github.com/ynvara/veltris-service/modules/user"
-	userpermissionadditional "github.com/ynvara/veltris-service/modules/user_permission_additional"
-	userrole "github.com/ynvara/veltris-service/modules/user_role"
+	"github.com/ynvara/veltris-service/modules/iam/permission"
+	"github.com/ynvara/veltris-service/modules/iam/role"
+	"github.com/ynvara/veltris-service/modules/iam/role_permission"
+	"github.com/ynvara/veltris-service/modules/iam/user"
+	"github.com/ynvara/veltris-service/modules/iam/user_permission_additional"
+	"github.com/ynvara/veltris-service/modules/iam/user_role"
 )
+
+// @title Veltris Service API
+// @version 1.0
+// @description API documentation for Veltris Service.
+// @BasePath /
+//
+// @securityDefinitions.apikey EntityKeyAuth
+// @in header
+// @name X-Entity-Key
+//
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Type "Bearer" followed by a space and JWT token.
 
 func main() {
 	cfg := config.Load()

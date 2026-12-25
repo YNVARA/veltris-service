@@ -1,0 +1,193 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Veltris Health API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "description": "Application, database, and Redis health checks",
+            "name": "Health"
+        }
+    ],
+    "paths": {
+        "/health": {
+            "get": {
+                "description": "Check PostgreSQL database and Redis connectivity and pool status.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/HealthResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "All systems operational"
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "detail": {
+                                                    "$ref": "#/components/schemas/HealthResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Service degraded"
+                    }
+                },
+                "summary": "Health check",
+                "tags": [
+                    "Health"
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "DBPoolStats": {
+                "properties": {
+                    "idle": {
+                        "example": 1,
+                        "type": "integer"
+                    },
+                    "in_use": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "max_open_connections": {
+                        "example": 25,
+                        "type": "integer"
+                    },
+                    "open_connections": {
+                        "example": 1,
+                        "type": "integer"
+                    },
+                    "wait_count": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "wait_duration": {
+                        "example": "0s",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "DatabaseHealth": {
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    },
+                    "latency_ms": {
+                        "example": 1.25,
+                        "type": "number"
+                    },
+                    "pool": {
+                        "$ref": "#/components/schemas/DBPoolStats"
+                    },
+                    "status": {
+                        "example": "up",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "HealthResponse": {
+                "properties": {
+                    "app": {
+                        "example": "veltris-service",
+                        "type": "string"
+                    },
+                    "database": {
+                        "$ref": "#/components/schemas/DatabaseHealth"
+                    },
+                    "env": {
+                        "example": "development",
+                        "type": "string"
+                    },
+                    "redis": {
+                        "$ref": "#/components/schemas/RedisHealth"
+                    },
+                    "status": {
+                        "example": "ok",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RedisHealth": {
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    },
+                    "latency_ms": {
+                        "example": 0.42,
+                        "type": "number"
+                    },
+                    "pool": {
+                        "$ref": "#/components/schemas/RedisPoolStats"
+                    },
+                    "status": {
+                        "example": "up",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RedisPoolStats": {
+                "properties": {
+                    "hits": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "idle_conns": {
+                        "example": 1,
+                        "type": "integer"
+                    },
+                    "misses": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "stale_conns": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "timeouts": {
+                        "example": 0,
+                        "type": "integer"
+                    },
+                    "total_conns": {
+                        "example": 1,
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    }
+}

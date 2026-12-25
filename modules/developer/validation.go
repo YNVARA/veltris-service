@@ -74,6 +74,54 @@ type Response struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// RegisterRequest represents the payload for developer registration.
+type RegisterRequest = CreateRequest
+
+// LoginRequest represents the payload for developer login.
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// Validate normalizes and validates LoginRequest fields.
+func (r *LoginRequest) Validate() error {
+	r.Email = strings.ToLower(strings.TrimSpace(r.Email))
+	if _, err := mail.ParseAddress(r.Email); err != nil {
+		return errors.New("invalid email format")
+	}
+	if r.Password == "" {
+		return errors.New("password is required")
+	}
+	return nil
+}
+
+// RefreshTokenRequest represents the payload for refreshing a developer access token.
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+// Validate normalizes and validates RefreshTokenRequest fields.
+func (r *RefreshTokenRequest) Validate() error {
+	r.RefreshToken = strings.TrimSpace(r.RefreshToken)
+	if r.RefreshToken == "" {
+		return errors.New("refresh_token is required")
+	}
+	return nil
+}
+
+// LogoutRequest represents the optional payload for developer logout.
+type LogoutRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+// AuthResponse represents the token pair returned upon developer login or refresh.
+type AuthResponse struct {
+	AccessToken  string   `json:"access_token"`
+	RefreshToken string   `json:"refresh_token"`
+	TokenType    string   `json:"token_type"`
+	Developer    Response `json:"developer"`
+}
+
 func toResponse(d *Developer) Response {
 	return Response{
 		ID:        d.ID,

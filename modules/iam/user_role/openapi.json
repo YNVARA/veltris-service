@@ -1,0 +1,354 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Veltris IAM User Role API",
+        "version": "1.0.0"
+    },
+    "tags": [
+        {
+            "description": "User-role assignment endpoints scoped to an entity",
+            "name": "IAM - User Roles"
+        }
+    ],
+    "paths": {
+        "/user-roles": {
+            "get": {
+                "parameters": [
+                    {
+                        "description": "Filter by User ID (UUID)",
+                        "in": "query",
+                        "name": "user_id",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/UserRoleResponse"
+                                                    },
+                                                    "type": "array"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "User roles retrieved"
+                    },
+                    "400": {
+                        "description": "Invalid user_id query parameter"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "EntityKeyAuth": []
+                    }
+                ],
+                "summary": "List user roles",
+                "tags": [
+                    "IAM - User Roles"
+                ]
+            },
+            "post": {
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRoleCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserRoleResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "User role created"
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "EntityKeyAuth": []
+                    }
+                ],
+                "summary": "Assign role to user",
+                "tags": [
+                    "IAM - User Roles"
+                ]
+            }
+        },
+        "/user-roles/{id}": {
+            "delete": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResponseBody"
+                                }
+                            }
+                        },
+                        "description": "User role deleted"
+                    },
+                    "400": {
+                        "description": "Invalid user role ID"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "User role not found"
+                    }
+                },
+                "security": [
+                    {
+                        "EntityKeyAuth": []
+                    }
+                ],
+                "summary": "Delete user role",
+                "tags": [
+                    "IAM - User Roles"
+                ]
+            },
+            "get": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserRoleResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "User role retrieved"
+                    },
+                    "400": {
+                        "description": "Invalid user role ID"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "User role not found"
+                    }
+                },
+                "security": [
+                    {
+                        "EntityKeyAuth": []
+                    }
+                ],
+                "summary": "Get user role by ID",
+                "tags": [
+                    "IAM - User Roles"
+                ]
+            },
+            "patch": {
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserRoleUpdateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ResponseBody"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserRoleResponse"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "User role updated"
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "User role not found"
+                    }
+                },
+                "security": [
+                    {
+                        "EntityKeyAuth": []
+                    }
+                ],
+                "summary": "Update user role",
+                "tags": [
+                    "IAM - User Roles"
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "UserRoleCreateRequest": {
+                "properties": {
+                    "role_id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "user_id",
+                    "role_id"
+                ],
+                "type": "object"
+            },
+            "UserRoleResponse": {
+                "properties": {
+                    "created_at": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "entity_id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "role_id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "format": "uuid",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "UserRoleUpdateRequest": {
+                "properties": {
+                    "role_id": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    }
+}

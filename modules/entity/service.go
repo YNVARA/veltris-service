@@ -2,11 +2,15 @@ package entity
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"net/http"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+
+	"github.com/ynvara/veltris-service/internal/slug"
 )
 
 // Service contains business logic for managing entities.
@@ -20,23 +24,23 @@ func NewService(repo *Repository) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, req CreateRequest) (*Response, int, error) {
-	if _, err := s.repo.FindBySlug(ctx, req.Slug); err == nil {
+	generatedSlug := slug.Make(req.Name)
+	if _, err := s.repo.FindBySlug(ctx, generatedSlug); err == nil {
 		return nil, http.StatusConflict, errors.New("slug already exists")
 	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, http.StatusInternalServerError, err
 	}
 
-	if _, err := s.repo.FindByKey(ctx, req.Key); err == nil {
-		return nil, http.StatusConflict, errors.New("key already exists")
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+	key, err := s.generateUniqueKey(ctx)
+	if err != nil {
 		return nil, http.StatusInternalServerError, err
 	}
 
 	ent := &Entity{
 		Name: req.Name,
-		Slug: req.Slug,
+		Slug: generatedSlug,
 		Cors: req.Cors,
-		Key:  req.Key,
+		Key:  key,
 	}
 
 	if err := s.repo.Create(ctx, ent); err != nil {
@@ -91,18 +95,16 @@ func (s *Service) Update(ctx context.Context, id uuid.UUID, req UpdateRequest) (
 	}
 
 	if req.Name != nil {
-		ent.Name = *req.Name
-	}
-
-	if req.Slug != nil {
-		if *req.Slug != ent.Slug {
-			if _, err := s.repo.FindBySlug(ctx, *req.Slug); err == nil {
+		newSlug := slug.Make(*req.Name)
+		if newSlug != ent.Slug {
+			if _, err := s.repo.FindBySlug(ctx, newSlug); err == nil {
 				return nil, http.StatusConflict, errors.New("slug already exists")
 			} else if !errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, http.StatusInternalServerError, err
 			}
 		}
-		ent.Slug = *req.Slug
+		ent.Name = *req.Name
+		ent.Slug = newSlug
 	}
 
 	if req.Cors != nil {
@@ -137,4 +139,21 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) (int, error) {
 		return http.StatusInternalServerError, err
 	}
 	return http.StatusOK, nil
+}
+
+func (s *Service) generateUniqueKey(ctx context.Context) (string, error) {
+	for range 5 {
+		buf := make([]byte, 16)
+		if _, err := rand.Read(buf); err != nil {
+			return "", err
+		}
+		key := "ent_" + hex.EncodeToString(buf)
+
+		if _, err := s.repo.FindByKey(ctx, key); errors.Is(err, gorm.ErrRecordNotFound) {
+			return key, nil
+		} else if err != nil {
+			return "", err
+		}
+	}
+	return "", errors.New("failed to generate unique entity key")
 }
